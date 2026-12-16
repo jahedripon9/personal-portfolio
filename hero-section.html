@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Hero — Cursor-Tilt Portrait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+  :root{
+    --ink:#0f1222;
+    --muted:#5a6072;
+    --accent:#fa5b01;
+    --accent-2:#ff8a3d;
+    --card:#ffffff;
+    --line:rgba(15,18,34,.08);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100svh;
+    color:var(--ink);
+    font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 560px at 82% -8%, #fff2e9, transparent 60%),
+      radial-gradient(900px 560px at -8% 18%, #eaf0ff, transparent 58%),
+      linear-gradient(180deg,#f8f9fd,#eef1f8);
+  }
+
+  /* ---------- layout ---------- */
+  .hero{
+    max-width:1140px;
+    margin:0 auto;
+    min-height:100svh;
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    align-items:center;
+    gap:clamp(28px,6vw,80px);
+    padding:clamp(28px,6vw,80px) clamp(20px,5vw,44px);
+  }
+
+  /* ---------- copy ---------- */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);background:rgba(250,91,1,.1);
+    padding:7px 12px;border-radius:999px;
+  }
+  h1{
+    margin:.35em 0 .3em;
+    font-size:clamp(2.3rem,5.4vw,3.7rem);
+    line-height:1.03;letter-spacing:-.025em;font-weight:800;
+  }
+  h1 .grad{
+    background:linear-gradient(100deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lead{
+    margin:0 0 1.6em;max-width:46ch;
+    font-size:clamp(1.02rem,1.6vw,1.18rem);line-height:1.65;color:var(--muted);
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:1.6em}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 26px;border-radius:14px;font-weight:700;font-size:15px;
+    text-decoration:none;border:1px solid transparent;cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{
+    color:#fff;
+    background:linear-gradient(120deg,var(--accent),var(--accent-2));
+    box-shadow:0 16px 30px -14px rgba(250,91,1,.75);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 22px 40px -14px rgba(250,91,1,.8)}
+  .btn-ghost{
+    color:var(--ink);background:var(--card);border-color:var(--line);
+    box-shadow:0 10px 24px -18px rgba(15,18,34,.5);
+  }
+  .btn-ghost:hover{transform:translateY(-2px)}
+  .stats{
+    display:flex;gap:28px;flex-wrap:wrap;
+    margin:0;padding:0;list-style:none;
+    color:var(--muted);font-size:14px;
+  }
+  .stats b{display:block;font-size:1.35rem;color:var(--ink);letter-spacing:-.02em}
+
+  /* ---------- portrait ---------- */
+  .portrait{
+    position:relative;
+    justify-self:center;
+    width:min(46vw,440px);
+    aspect-ratio:1;
+    perspective:900px;
+    perspective-origin:50% 50%;
+  }
+  .portrait-tilt{
+    position:absolute;inset:0;
+    transform-style:preserve-3d;
+    transform:translate3d(0,0,0);
+    will-change:transform;
+  }
+  .portrait-float{
+    position:absolute;inset:0;
+    display:grid;place-items:center;
+    padding:14px;border-radius:50%;
+    background:conic-gradient(from 210deg,#ffe1cf,#fa5b01,#ff9a55,#ffe1cf);
+    box-shadow:0 34px 70px -30px rgba(250,91,1,.6), inset 0 0 0 1px rgba(255,255,255,.5);
+    animation:floaty 7s ease-in-out infinite;
+  }
+  .portrait-float::after{
+    content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.35), transparent 45%);
+  }
+  .portrait-float img{
+    width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;
+    background:linear-gradient(135deg,#ffd9c2,#fa5b01);
+    box-shadow:0 22px 45px -22px rgba(15,18,34,.6);
+  }
+  /* cursor-driven specular highlight (parallax depth) */
+  .portrait-sheen{
+    position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:radial-gradient(closest-side at var(--sx,38%) var(--sy,26%),
+      rgba(255,255,255,.62), rgba(255,255,255,0) 62%);
+    mix-blend-mode:screen;opacity:.85;
+  }
+  .badge{
+    position:absolute;top:3%;right:-5%;
+    display:inline-flex;align-items:center;gap:9px;
+    padding:10px 15px;border-radius:999px;
+    background:var(--card);color:var(--ink);
+    font-size:14px;font-weight:700;white-space:nowrap;
+    box-shadow:0 16px 34px -16px rgba(15,18,34,.45), inset 0 0 0 1px var(--line);
+    transform:rotate(-8deg);
+    will-change:transform;
+    pointer-events:none;
+  }
+  .badge .dot{
+    width:9px;height:9px;border-radius:50%;background:#22c55e;
+    box-shadow:0 0 0 4px rgba(34,197,94,.2);
+  }
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  /* ---------- focus visibility ---------- */
+  .btn:focus-visible{
+    outline:3px solid rgba(250,91,1,.55);
+    outline-offset:3px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:840px){
+    .hero{
+      grid-template-columns:1fr;text-align:center;
+      gap:44px;padding-top:56px;padding-bottom:56px;
+    }
+    .lead{margin-left:auto;margin-right:auto}
+    .actions,.stats{justify-content:center}
+    .portrait{width:min(78vw,340px)}
+    .badge{right:-2%;font-size:12px;padding:8px 12px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .portrait-float{animation:none}
+    .btn,.btn:hover{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<main class="hero" id="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Available for new projects</span>
+    <h1>Hi, I'm <span class="grad">Javi</span>.<br>I build calm, human software.</h1>
+    <p class="lead">
+      Independent product designer &amp; developer. I turn rough ideas into polished
+      products people actually enjoy using — from first sketch to shipped release.
+    </p>
+    <div class="actions">
+      <!-- point these hrefs at your own section ids or routes -->
+      <a class="btn btn-primary" href="#work">
+        View my work
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 5l7 7-7 7"/>
+        </svg>
+      </a>
+      <a class="btn btn-ghost" href="#contact">Get in touch</a>
+    </div>
+    <ul class="stats">
+      <li><b>40+</b>products shipped</li>
+      <li><b>12 yrs</b>building for the web</li>
+      <li><b>1M+</b>users reached</li>
+    </ul>
+  </div>
+
+  <div class="portrait" id="portrait">
+    <div class="portrait-tilt" id="portraitTilt">
+      <div class="portrait-float">
+        <!-- Plug in your own image URL here (defaults to a placeholder avatar) -->
+        <img
+          src="https://i.pravatar.cc/640?img=12"
+          alt="Portrait of Javi smiling"
+          width="640" height="640"
+          loading="eager" fetchpriority="high" decoding="async">
+        <span class="portrait-sheen" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="badge" id="badge" aria-hidden="true">
+      <span class="dot"></span> Open to work
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var CONFIG = {
+    maxTilt: 14,      // max rotateX / rotateY in degrees
+    maxShift: 12,     // max translate in px (-12 .. +12)
+    ease: 0.12,       // 0..1 lerp factor (higher = snappier)
+    badgeDepth: 1.6,  // badge parallax multiplier vs. the portrait
+    badgeBase: -8,    // badge resting rotation in degrees
+    sheenDepth: 34    // how far the specular highlight travels (in %)
+  };
+
+  var hero = document.getElementById("hero");
+  var portrait = document.getElementById("portrait");
+  var tilt = document.getElementById("portraitTilt");
+  var badge = document.getElementById("badge");
+  var sheen = document.querySelector(".portrait-sheen");
+  if (!hero || !portrait || !tilt) return;
+
+  // Graceful fallback: only animate on devices with a fine, hovering pointer,
+  // and respect the user's reduced-motion preference.
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!finePointer || reducedMotion) return;
+
+  var state = { tx: 0, ty: 0, rx: 0, ry: 0 };  // current (eased) values
+  var goal  = { tx: 0, ty: 0, rx: 0, ry: 0 };  // target values from the cursor
+  var rafId = 0;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function lerp(a, b, n) { return a + (b - a) * n; }
+  function settled() {
+    return Math.abs(state.tx - goal.tx) < 0.01 &&
+           Math.abs(state.ty - goal.ty) < 0.01 &&
+           Math.abs(state.rx - goal.rx) < 0.01 &&
+           Math.abs(state.ry - goal.ry) < 0.01;
+  }
+
+  function render() {
+    tilt.style.transform =
+      "translate3d(" + state.tx.toFixed(2) + "px," + state.ty.toFixed(2) + "px,0) " +
+      "rotateX(" + state.rx.toFixed(2) + "deg) " +
+      "rotateY(" + state.ry.toFixed(2) + "deg)";
+
+    badge.style.transform =
+      "translate3d(" + (state.tx * CONFIG.badgeDepth).toFixed(2) + "px," +
+      (state.ty * CONFIG.badgeDepth).toFixed(2) + "px,0) " +
+      "rotate(" + (CONFIG.badgeBase + state.ry * 0.35).toFixed(2) + "deg)";
+
+    if (sheen) {
+      // Highlight slides opposite the cursor so it reads as a fixed light source.
+      var k = CONFIG.sheenDepth / CONFIG.maxTilt;
+      sheen.style.setProperty("--sx", (38 - state.ry * k).toFixed(1) + "%");
+      sheen.style.setProperty("--sy", (26 + state.rx * k).toFixed(1) + "%");
+    }
+  }
+
+  function tick() {
+    rafId = 0;
+    var e = CONFIG.ease;
+    state.tx = lerp(state.tx, goal.tx, e);
+    state.ty = lerp(state.ty, goal.ty, e);
+    state.rx = lerp(state.rx, goal.rx, e);
+    state.ry = lerp(state.ry, goal.ry, e);
+    render();
+    // Stop as soon as the motion settles — no idle rAF burn.
+    if (!settled()) rafId = requestAnimationFrame(tick);
+  }
+
+  function kick() { if (!rafId) rafId = requestAnimationFrame(tick); }
+
+  function onMove(event) {
+    var rect = portrait.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    // Normalised cursor offset from the portrait centre, in [-1, 1]
+    var nx = clamp((event.clientX - cx) / (rect.width / 2), -1, 1);
+    var ny = clamp((event.clientY - cy) / (rect.height / 2), -1, 1);
+
+    goal.tx = nx * CONFIG.maxShift;
+    goal.ty = ny * CONFIG.maxShift;
+    goal.ry = nx * CONFIG.maxTilt;
+    goal.rx = -ny * CONFIG.maxTilt;
+    kick();
+  }
+
+  function onLeave() {
+    goal.tx = 0; goal.ty = 0; goal.rx = 0; goal.ry = 0;
+    kick();
+  }
+
+  hero.addEventListener("pointermove", onMove, { passive: true });
+  hero.addEventListener("pointerleave", onLeave);
+  window.addEventListener("blur", onLeave);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) onLeave();
+  });
+})();
+</script>
+</body>
+</html>
