@@ -2,3 +2,6 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Generated local artifacts
+screenshots/
